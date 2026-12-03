@@ -7,6 +7,10 @@ RUN \
   chgrp -R 0 /home/webgoat && \
   chmod -R g=u /home/webgoat
 
+RUN mkdir -p /opt/zen && \
+  curl -fsSL https://github.com/AikidoSec/firewall-java/releases/download/1.1.32/zen.tar.gz | tar -xz -C /opt/zen && \
+  chmod -R a+rwX /opt/zen
+
 USER webgoat
 
 COPY --chown=webgoat target/webgoat-*.jar /home/webgoat/webgoat.jar
@@ -16,6 +20,7 @@ EXPOSE 9090
 
 WORKDIR /home/webgoat
 ENTRYPOINT [ "java", \
+   "-javaagent:/opt/zen/agent.jar", \
    "-Duser.home=/home/webgoat", \
    "-Dfile.encoding=UTF-8", \
    "--add-opens", "java.base/java.lang=ALL-UNNAMED", \
